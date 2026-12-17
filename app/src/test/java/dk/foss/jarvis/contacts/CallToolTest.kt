@@ -75,9 +75,19 @@ class ToolRegistryParseTest {
         assertTrue(parse("   ") is ToolRegistry.Outcome.Invalid)
     }
 
-    @Test fun `non-JSON content is Invalid`() {
-        assertTrue(parse("Sure, calling Maa now.") is ToolRegistry.Outcome.Invalid)
-    }
+@Test fun `non-JSON content returns Reply`() {
+    val outcome = parse("The capital of Denmark is Copenhagen.")
+    assertTrue(outcome is ToolRegistry.Outcome.Reply)
+    assertEquals(
+        "The capital of Denmark is Copenhagen.",
+        (outcome as ToolRegistry.Outcome.Reply).text
+    )
+}
+
+@Test fun `malformed JSON remains Invalid`() {
+    val outcome = parse("{\"tool\":")
+    assertTrue(outcome is ToolRegistry.Outcome.Invalid)
+}
 
     @Test fun `unknown tool name is Invalid`() {
         val outcome = parse("""{"reply":"Ok","tool":"send_sms","contact_name":""}""")
