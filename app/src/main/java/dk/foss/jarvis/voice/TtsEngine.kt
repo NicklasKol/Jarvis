@@ -139,11 +139,23 @@ class AndroidTts(
          * 2. Voice features set — Google TTS and others expose "male"/"female" as feature strings.
          * Voices that don't match either strategy get gender = "unknown".
          */
-        fun getAvailableVoices(context: Context): List<TtsVoice> {
-            val tempTts = TextToSpeech(context.applicationContext) { }
-            return try {
-                Thread.sleep(100)
-                tempTts.voices.map { v ->
+suspend fun getAvailableVoices(context: Context): List<TtsVoice> {
+    val initialized = kotlinx.coroutines.CompletableDeferred<Int>()
+
+    val tempTts = TextToSpeech(context.applicationContext) { status ->
+        initialized.complete(status)
+    }
+
+    return try {
+        val status = kotlinx.coroutines.withTimeoutOrNull(10_000L) {
+            initialized.await()
+        }
+
+        if (status != TextToSpeech.SUCCESS) {
+            return emptyList()
+        }
+
+        tempTts.voices.orEmpty().map { v ->
                     val nameLower = v.name.lowercase()
                     val features = try { v.features ?: emptySet() } catch (_: Exception) { emptySet() }
                     val featuresLower = features.map { it.lowercase() }.toSet()
