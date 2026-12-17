@@ -190,11 +190,21 @@ object ToolRegistry {
         val cleaned = stripFences(content)
         if (cleaned.isBlank()) return Outcome.Invalid
 
-        val envelope = try {
-            json.decodeFromString(AssistantEnvelope.serializer(), cleaned)
-        } catch (_: Exception) {
-            return Outcome.Invalid
-        }
+val envelope = try {
+    json.decodeFromString(AssistantEnvelope.serializer(), cleaned)
+} catch (_: Exception) {
+    if (
+        cleaned.isNotBlank() &&
+        !cleaned.startsWith("{") &&
+        !cleaned.startsWith("[") &&
+        !cleaned.startsWith("<") &&
+        !content.trimStart().startsWith("```")
+    ) {
+        return Outcome.Reply(cleaned)
+    }
+
+    return Outcome.Invalid
+}
 
         val reply = envelope.reply.trim()
         val tool  = envelope.tool.trim()
