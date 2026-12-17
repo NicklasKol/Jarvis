@@ -11,10 +11,10 @@ import java.util.concurrent.TimeUnit
 object Http {
     /** General-purpose client with bounded timeouts. */
     val base: OkHttpClient = OkHttpClient.Builder()
-        .connectTimeout(20, TimeUnit.SECONDS)
-        .readTimeout(60, TimeUnit.SECONDS)
-        .writeTimeout(60, TimeUnit.SECONDS)
-        .build()
+    .connectTimeout(20, TimeUnit.SECONDS)
+    .readTimeout(180, TimeUnit.SECONDS)
+    .writeTimeout(60, TimeUnit.SECONDS)
+    .build()
 
     /** For long-lived SSE streams (no read timeout); shares base's pools. */
     val streaming: OkHttpClient = base.newBuilder()
