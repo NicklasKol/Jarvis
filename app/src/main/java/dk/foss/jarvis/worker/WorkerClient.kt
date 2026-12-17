@@ -48,7 +48,7 @@ class WorkerClient(
         )
 
         val request = Request.Builder()
-            .url("$baseUrl/chat")
+            .url("$baseUrl/chat/completions")
             .addHeader("Authorization", "Bearer $bearerToken")
             .addHeader("Content-Type", "application/json")
             .post(body.toRequestBody(jsonMedia))
