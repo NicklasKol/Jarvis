@@ -7,6 +7,8 @@ import kotlinx.serialization.json.JsonObject
 data class WorkerChatRequest(
     val messages: List<ChatMessage>,
     val response_format: JsonSchemaResponseFormat? = null,
+    val model: String = "hermes-agent",
+    val stream: Boolean = false,
 )
 
 @Serializable
